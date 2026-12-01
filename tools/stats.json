@@ -1,10 +1,9 @@
 {
-  "total": 2929,
-  "streak": 30,
-  "best_streak": 30,
-  "active_days": 150,
+  "total": 3044,
+  "streak": 31,
+  "best_streak": 31,
+  "active_days": 151,
   "recent": [
-    17,
     9,
     50,
     38,
@@ -23,8 +22,9 @@
     56,
     11,
     63,
-    59,
-    90
+    74,
+    116,
+    74
   ],
-  "through": "2026-11-30"
+  "through": "2026-12-01"
 }
