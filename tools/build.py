@@ -23,6 +23,12 @@ black-and-white racing helmet inside a thin ring of light), and the ring is its
 signature: the "Eclipse" look, picked from five built side by side. It is dark
 in both of GitHub's modes, Ali's call on seeing the light version, so there is
 one card, assets/card-dark.svg, for every visitor.
+
+Since 2026-12-26 a banner stands above the card and leads to the portfolio: a
+real picture of the room, assets/room.jpg, with the call written on its floor.
+It is drawn twice, wide for a desk and tall for a phone, and each once more
+without motion. tools/room.py puts a new picture in; this file only embeds the
+one that is there, so the nightly job needs nothing but Python.
 """
 import base64, json, pathlib
 
@@ -71,13 +77,13 @@ ROLES = [
 
 # The first FEATURED carry an image above the text, when one exists in
 # assets/shots/<name>.jpg, with spaces as hyphens; the rest are text in the
-# same grid. VOC360 may not be shown, so it stays last whatever lands in that
-# folder. Rased's screens are its own built-in sample data, labelled so in its header.
+# same grid.
 #
-# The grid reads two to a row, in Ali's order (2026-10-03; Joud took FortiLink's
-# place on 2026-11-24): Khayarak and Rased, then Joud and Guess the Prompt. Each
-# project's first image is its landing page where it has one (for the game, its
-# title screen; the new Rased opens on its dashboard); the next two are the product.
+# These are Ali's own projects, the ones his portfolio shows (his call,
+# 2026-12-26), under the names it gives them. The people and shops on the
+# screens are made up. Each project opens on its landing page where it has one
+# (for the game its title screen, for the Armory its door); the next two are the
+# product.
 #
 # Nothing here sells Arabic or RTL as an achievement. Ali's note, 2026-09-11:
 # shipping both languages is the bare minimum, and naming it as a credential
@@ -85,16 +91,22 @@ ROLES = [
 WORK = [
     ("KHAYARAK", "Price comparison platform for the Jordanian market: live shop data, price alerts, and a chat that answers from both.",
      "Next.js 16 · Tailwind v4 · TypeScript · Python gateway"),
-    ("RASED", "Decision support for Amman's traffic: spots a jam as it forms, suggests who can reach it first, and offers signal plans checked against safe limits.",
-     "React · MapLibre · NestJS · PostgreSQL · Prometheus"),
-    ("JOUD", "HTU's admissions assistant: answers by chat or voice from the university's own documents, and refers what it can't answer to the admissions team.",
-     "React · FastAPI · Chroma · Ollama · ElevenLabs"),
+    ("THE VERDICT", "Live scoring for judged competitions: judges mark on their phones, the ranking works itself out, and the winners go up on the big screen.",
+     "TypeScript · Vite · Cloudflare Pages · Cloudflare D1"),
+    ("THE ARMORY", "Front-end library built as a room: a code opens the door, and twelve lockers hold live parts, layouts, motion and charts.",
+     "Three.js · React · TypeScript · Vite · Cloudflare Workers"),
     ("GUESS THE PROMPT", "Event game scored by meaning: players guess the prompt behind an AI image, graded offline by an embedding model in the browser.",
      "React 19 · Transformers.js · MiniLM on WASM · Tailwind v4"),
-    ("VOC360", "Fourteen services that ingest public feedback, classify it, and trace each issue to its root cause.",
-     "FastAPI · PostgreSQL + pgvector · Redis · Docker"),
+    ("THE PADDOCK", "The portfolio, built as a 3D room: start the 911 behind the glass and scroll past the projects.",
+     "Three.js · TypeScript · Vite · Blender"),
 ]
 FEATURED = 4
+
+# The portfolio's address, shown beside its name on the card and on the banner.
+# Nothing on the card can be clicked, so the line under it says where the link is.
+PORTFOLIO = "THE PADDOCK"
+ADDRESS = "thepaddock.page"
+ADDRESS_NOTE = "Linked at the top of this page"
 
 # The request path, the platform it runs on, and what the client does with
 # every token that comes back. Each row says something the others do not.
@@ -121,17 +133,40 @@ FADE_AT, FADE_DUR = 11.8, 1.2
 # and before every line fades, rather than every five seconds on its own clock.
 SHINE_AT, SHINE_DUR = 9.8, 1.4
 
+# The banner. The room's picture is one file, ROOM_W x ROOM_H, and both drawings
+# are cut from it: `cut` is the left and top of the cut and its width, in the
+# picture's pixels. The room's own sign is the banner's title, so the cuts keep
+# it whole and in the middle; SIGN is where it hangs, for the lights that come
+# on around it. The words stand on the white floor, in black. `type` is the size
+# and the drawn width of the call and of the address, as in LABELS.
+ROOM_W, ROOM_H = 1738, 895
+SIGN = (514, 92, 710, 82)
+BANNER_LINE = "My portfolio, built as a room"
+BANNER_CALL = "WALK IN"
+BANNERS = {
+    "wide": dict(w=1000, h=470, cut=(0, 0, 1738), rx=18, line=(26, 368), pill=(300, 48, 390), type=((13.5, 70.3), (16.5, 130.5)),
+                 sides=((0, 0.85), (0.025, 0.5), (0.09, 0), (0.91, 0), (0.975, 0.5), (1, 0.85))),
+    "tall": dict(w=500, h=438, cut=(364, 10, 1010), rx=18, line=(29, 318), pill=(444, 66, 344), type=((21, 99.4), (24, 182)),
+                 sides=((0, 0.42), (0.07, 0), (0.93, 0), (1, 0.42))),
+}
+
 MARK_COLOUR = False    # True paints the stack marks in their brand colours
 
 # The links row, which cannot live on the card: GitHub serves that image
 # through a proxy as an <img>, so nothing drawn inside it can be clicked. Each
 # link is therefore its own small image, wrapped in an <a> out in the README.
 LINKS = [
+    ("portfolio", "PORTFOLIO", "stroke", "M13.5 3h8v18h-8M2.5 12h12M10 7.5l4.5 4.5-4.5 4.5"),
     ("linkedin", "LINKEDIN", "fill", LINKEDIN),
     ("email", "EMAIL", "stroke", "M2.5 5.5h19v13h-19zM2.5 6.5l9.5 7 9.5-7"),
     ("x", "X", "fill", "M18.9 1.2h3.7l-8 9.2 9.5 12.5h-7.4l-5.8-7.6-6.6 7.6H.6l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.5h2L6.5 3.2H4.3z"),
     ("build", "HOW IT'S BUILT", "stroke", "M9 7l-5 5 5 5M15 7l5 5-5 5"),
 ]
+
+# How wide each label runs at 12px, weight 600, tracked 1.6, read from Chrome on
+# a Mac. Each is drawn at exactly this width (textLength), so a button has the
+# same air on both sides in every system's typeface.
+LABELS = {"PORTFOLIO": 84.2, "LINKEDIN": 69.8, "EMAIL": 45.3, "X": 10.2, "HOW IT'S BUILT": 116.9}
 
 
 def esc(s):
@@ -163,12 +198,13 @@ def wrap(s, size, maxw, per=0.55):
     return out
 
 
-def txt(x, y, s, fill, size=16, weight=None, ls=None, family=None, anchor=None):
+def txt(x, y, s, fill, size=16, weight=None, ls=None, family=None, anchor=None, wide=None):
     a = f'x="{x}" y="{y}" font-size="{size}" fill="{fill}"'
     if weight: a += f' font-weight="{weight}"'
     if ls:     a += f' letter-spacing="{ls}"'
     if family: a += f' font-family="{family}"'
     if anchor: a += f' text-anchor="{anchor}"'
+    if wide:   a += f' textLength="{wide}"'
     return f'  <text {a}>{esc(s)}</text>'
 
 
@@ -223,7 +259,7 @@ def type_in(uid, x, y, s, fill, size, start, dur, feather=22):
 def button(c, label, kind, d):
     """One link, as its own small image in the card's own materials."""
     h, m = 44, 20
-    w = round(20 + m + 12 + caps_w(label, 12, 1.6) + 20)
+    w = round(20 + m + 12 + LABELS[label] - 1.6 + 20)
     mark = (f'<path d="{d}" fill="{c["brand"]}"/>' if kind == "fill" else
             f'<path d="{d}" fill="none" stroke="{c["brand"]}" stroke-width="1.8" '
             f'stroke-linecap="round" stroke-linejoin="round"/>')
@@ -233,8 +269,97 @@ def button(c, label, kind, d):
             f'fill="{c["inset"]}" stroke="{c["line"]}"/>\n'
             f'  <svg x="20" y="{(h - m) / 2}" width="{m}" height="{m}" '
             f'viewBox="0 0 24 24">{mark}</svg>\n'
-            f'{txt(20 + m + 12, h / 2 + 4.5, label, c["ink"], 12, 600, 1.6)}\n'
+            f'{txt(20 + m + 12, h / 2 + 4.5, label, c["ink"], 12, 600, 1.6, wide=LABELS[label])}\n'
             f'</svg>\n')
+
+
+def banner(c, kind, room=None, still=False):
+    """The way into the portfolio: its room, its sign, and one call on the floor.
+
+    The picture travels inside the drawing, like the card's screens, because the
+    proxy lets an image load nothing else. The room starts dark, the sign comes
+    on, then the lamps, once; after that one light laps the edge of the call.
+    The lit room is the base state, so a renderer that animates nothing shows it.
+
+    A browser doesn't tell a drawing shown as an image that its visitor asked
+    for less motion (tried in Chrome, 2026-12-26), so for them there is a second
+    file, `still`, with the lights already on, and the README's <picture> picks it.
+    """
+    b = BANNERS[kind]
+    w, h, rx = b["w"], b["h"], b["rx"]
+    cx, cy, cw = b["cut"]
+    scale = cw / w
+    sx, sy, sw, sh = SIGN
+    (size, base), (pw, ph, py), ((caps, long), (plain, wide)) = b["line"], b["pill"], b["type"]
+    px, r = (w - pw) / 2, ph / 2
+    feather = 46
+    sides = "".join(f'<stop offset="{at}" stop-color="{c["ground"]}" stop-opacity="{op}"/>'
+                    for at, op in b["sides"])
+    blob = (f'<rect x="{sx - 40}" y="{sy - 40}" width="{sw + 80}" height="{sh + 80}" rx="60" '
+            f'fill="{{}}" filter="url(#soft)"/>')
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+         f'fill="none" font-family="{FONT}">']
+    if not still:
+        o.append('''  <style>
+    .room, .sign { opacity: 0 }
+    .sign { animation: sign 1.5s linear }
+    .room { animation: lamps 3.2s linear }
+    .lap { animation: lap 7s linear infinite }
+    @keyframes sign { 0%, 22% { opacity: .94 } 26% { opacity: .2 } 34% { opacity: .7 } 52% { opacity: .7 } 60%, 100% { opacity: 0 } }
+    @keyframes lamps { 0%, 42% { opacity: .94 } 45% { opacity: .5 } 50% { opacity: .8 } 58% { opacity: .8 } 64% { opacity: .22 } 100% { opacity: 0 } }
+    @keyframes lap { to { stroke-dashoffset: -100 } }
+  </style>''')
+    o.append(f'  <defs><clipPath id="frame"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+             f'<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="{feather}"/></filter>'
+             f'<mask id="on" maskUnits="userSpaceOnUse" x="0" y="0" width="{ROOM_W}" height="{ROOM_H}">{blob.format("#fff")}</mask>'
+             f'<mask id="off" maskUnits="userSpaceOnUse" x="0" y="0" width="{ROOM_W}" height="{ROOM_H}">'
+             f'<rect width="{ROOM_W}" height="{ROOM_H}" fill="#fff"/>{blob.format("#000")}</mask>'
+             f'<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["ground"]}" stop-opacity="0.5"/>'
+             f'<stop offset="1" stop-color="{c["ground"]}" stop-opacity="0"/></linearGradient>'
+             # The room falls into the dark at both sides, so what the frame cuts
+             # through (a door, a poster) doesn't end on a hard edge.
+             f'<linearGradient id="sides" x1="0" y1="0" x2="1" y2="0">{sides}</linearGradient>'
+             f'<filter id="under" x="-10%" y="-60%" width="120%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>')
+    o.append('  <g clip-path="url(#frame)">')
+    o.append(f'    <rect width="{w}" height="{h}" fill="{c["ground"]}"/>')
+    o.append(f'    <svg width="{w}" height="{h}" viewBox="{cx} {cy} {cw} {round(h * scale, 2)}">')
+    if room:
+        o.append(f'      <image width="{ROOM_W}" height="{ROOM_H}" preserveAspectRatio="none" '
+                 f'href="data:image/jpeg;base64,{base64.b64encode(room).decode()}"/>')
+    o.append('    </svg>')
+    o.append(f'    <rect width="{w}" height="{round(h * 0.13)}" fill="url(#top)"/>'
+             f'<rect width="{w}" height="{h}" fill="url(#sides)"/>')
+    # What is on the floor lies under the dark as well: the lamps bring it out.
+    o.append(txt(w / 2, base, BANNER_LINE, c["ground"], size, 600, -0.2, anchor="middle"))
+    if not still:
+        o.append(f'    <svg width="{w}" height="{h}" viewBox="{cx} {cy} {cw} {round(h * scale, 2)}">'
+                 f'<rect class="sign" width="{ROOM_W}" height="{ROOM_H}" fill="{c["ground"]}" mask="url(#on)"/>'
+                 f'<rect class="room" width="{ROOM_W}" height="{ROOM_H}" fill="{c["ground"]}" mask="url(#off)"/></svg>')
+    o.append('  </g>')
+    # The call: the card's own black, its light lapping the edge, and an arrow.
+    o.append(f'  <rect x="{px + 8}" y="{py + 8}" width="{pw - 16}" height="{ph}" rx="{r}" fill="#000" fill-opacity="0.34" filter="url(#under)"/>')
+    disc = ph / 2 - 6
+    ax, ay = px + pw - r, py + r
+    k = disc / 18
+    base = round(ay + plain * 0.35, 1)
+    o.append(f'  <g><rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}" fill="{c["ground"]}"/>'
+             f'{txt(px + r, base, BANNER_CALL, c["hi"], caps, 700, 1.8, wide=long)}'
+             f'{txt(round(px + r + long - 1.8 + plain * 0.72, 1), base, ADDRESS, "#c4c4c4", plain, wide=wide)}</g>')
+    o.append(f'  <circle cx="{ax}" cy="{ay}" r="{disc}" fill="{c["hi"]}"/>'
+             f'<path transform="translate({ax} {ay}) scale({round(k, 3)})" d="M-6.5 0H6.5M1.2 -5.3L6.5 0l-5.3 5.3" '
+             f'stroke="{c["ground"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    ring = (f'x="{px + 1}" y="{py + 1}" width="{pw - 2}" height="{ph - 2}" rx="{r - 1}" pathLength="100" stroke="{c["hi"]}"')
+    o.append(f'  <rect {ring} stroke-opacity="0.2" stroke-width="1.2"/>'
+             # The light has a tail: faint strokes on top of each other, each shorter
+             # than the one before, and a bright head. They share one lap of 7 s, and
+             # their delays make their front ends meet.
+             + "".join(f'<rect class="lap" style="animation-delay:{round(long * 0.07 - 7, 3)}s" {ring} '
+                       f'stroke-width="1.8" stroke-linecap="round" stroke-opacity="{op}" '
+                       f'stroke-dasharray="{long} {100 - long}"/>'
+                       for long, op in [(22 - 2.5 * i, 0.17) for i in range(8)] + [(2, 0.9)] if not still))
+    o.append(f'  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="{rx}" stroke="{c["line"]}"/>')
+    o.append('</svg>')
+    return "\n".join(o) + "\n"
 
 
 def marks_row(o, y, group, c):
@@ -592,7 +717,8 @@ def build(c, stats, langs, shots):
     # type sits flush with its image's left edge, including those without an
     # image, so every row reads as the same grid. Ali's call, 2026-09-27: the
     # centred type read as a caption rather than a column. A card left alone
-    # on the last row spans both columns rather than hanging in one.
+    # on the last row spans both columns rather than hanging in one: the
+    # portfolio keeps its words in the first and its address in the second.
     colw = round((CONTENT - 40) / 2)
     imgh = round(colw / 1.6)          # the screenshots' own aspect, uncropped
     made = set()                      # the screen clocks' masks, drawn once
@@ -601,7 +727,8 @@ def build(c, stats, langs, shots):
         row = WORK[r:r + 2]
         for col, (name, what, tech) in enumerate(row):
             cx = PAD + col * (colw + 40)
-            cw = colw if len(row) == 2 else colw * 2 + 40
+            here = name == PORTFOLIO
+            cw = colw if len(row) == 2 or here else colw * 2 + 40
             cy = top
             pic = shots.get(name)
             if pic:
@@ -613,6 +740,11 @@ def build(c, stats, langs, shots):
                 o.append(txt(cx, ly, line, c["ink"], 14))
                 ly += 19
             o.append(txt(cx, ly + 4, tech, c["faint"], 12))
+            if here:
+                ax = cx + colw + 40
+                o.append(txt(ax, cy + 12, BANNER_CALL, c["brand"], 14, 700, 1.4))
+                o.append(txt(ax, cy + 51, ADDRESS, c["ink"], 27, 700))
+                o.append(txt(ax, ly + 4, ADDRESS_NOTE, c["faint"], 12))
             tallest = max(tallest, ly + 4 - top)
         y = top + tallest + 44
     y += 10
@@ -781,6 +913,13 @@ def main():
         flag = "  <-- over the headless ceiling" if loops > 35 else ""
         print(f"assets/card-{name}.svg  ({out.stat().st_size:,} bytes, {loops} looping"
               f"{', ' + str(len(shots)) + ' images' if shots else ''}){flag}")
+
+        room = assets / "room.jpg"
+        for kind in BANNERS if room.exists() else ():
+            for tail, still in (("", False), ("-still", True)):
+                drawn = assets / f"banner-{kind}{tail}.svg"
+                drawn.write_text(banner(palette, kind, room.read_bytes(), still))
+                print(f"assets/{drawn.name}  ({drawn.stat().st_size:,} bytes)")
 
         for slug, label, kind, d in LINKS:
             btn = assets / f"link-{slug}-{name}.svg"

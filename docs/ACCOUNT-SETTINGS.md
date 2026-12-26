@@ -2,13 +2,15 @@
 
 The parts of the profile that live in GitHub's settings rather than in this
 repository. Only Ali can change them. Everything below is copy-ready.
+"Now" was read from GitHub on 2026-12-26.
 
 Where: https://github.com/settings/profile
 
 ## Bio
 
-The current bio never mentions frontend, UI or UX, which contradicts the card
-beneath it. GitHub allows 160 characters. Pick one.
+Now: `AI Solutions Engineer | Full-stack engineer specialising in UI/UX and
+frontend architecture`. It agrees with the card. GitHub allows 160 characters;
+these say more, if Ali wants them.
 
 | | Bio | Chars |
 |---|---|---|
@@ -23,9 +25,9 @@ first sentence, and lists the three things the card demonstrates.
 
 | Field | Now | Set to |
 |---|---|---|
-| Company | `none` (the literal string, shown on the profile) | `Al Hussein Technical University · 9XAI` or leave empty |
+| Company | `HTU` | `Al Hussein Technical University · 9XAI`, or leave it |
 | Location | `Jordan` | `Amman, Jordan` |
-| Website | empty | `https://www.linkedin.com/in/mohammad-ali-al-tamimi` until the portfolio exists |
+| Website | empty | `https://thepaddock.page` |
 | Social accounts | X only | add `https://www.linkedin.com/in/mohammad-ali-al-tamimi` |
 | Available for hire | off | on |
 

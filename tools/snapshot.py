@@ -30,8 +30,10 @@ LANGS = {"as_of": "2000-01-01",
 
 
 def digest():
-    """The card built from fixed figures, so only layout changes move it."""
+    """The card from fixed figures and the banners without their picture, so
+    only layout changes move it."""
     svg = build.build(build.DARK, STATS, LANGS, {})
+    svg += "".join(build.banner(build.DARK, kind) for kind in build.BANNERS)
     return hashlib.sha256(svg.encode()).hexdigest()
 
 

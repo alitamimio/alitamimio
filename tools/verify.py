@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The card's audit gate: prove it is sound, then shoot it mid-motion.
 
-Five checks and a screenshot:
+Seven checks and three screenshots:
 
   1. The card parses as XML, and so does every link button.
   2. The number of indefinitely-repeating animations stays under the ceiling a
@@ -12,6 +12,14 @@ Five checks and a screenshot:
      doing exactly that, five pixels of it, so the check exists now.
   5. The layout hash matches tools/layout.sha256 (see tools/snapshot.py), so a
      refactor cannot move a section unseen.
+  6. The work shown is Ali's own: the card carries exactly the projects in
+     PROJECTS, in that order, the README's description names each of them, every
+     picture belongs to one, and no name that was taken off the profile stands
+     anywhere in the repository.
+  7. The way into the portfolio is there: the banner is the first thing in the
+     README, in drawings that hold their own picture and stay light, both it
+     and the first link button lead to HOME, and a visitor who asked for less
+     motion gets a drawing in which nothing moves.
 
 Then it shoots the card with every `begin` shifted negative. A headless
 screenshot driven by --virtual-time-budget stops advancing the clock on a
@@ -22,12 +30,21 @@ verify the motion without watching it in a real browser.
 
 Usage:  python3 tools/verify.py [--at 6.0] [--out DIR]
 """
-import argparse, os, pathlib, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
+import argparse, hashlib, os, pathlib, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
 
 W = 1000
 CEILING = 35
 MARGIN = 16
 THEMES = ("dark",)   # one card since 2026-11-24, dark in both of GitHub's modes
+
+HOME = "https://thepaddock.page"
+PROJECTS = ["KHAYARAK", "THE VERDICT", "THE ARMORY", "GUESS THE PROMPT", "THE PADDOCK"]
+BANNERS = {"wide": 1000, "tall": 500}
+BANNER_MAX = 400_000     # bytes
+# Names that were taken off the profile (Ali, 2026-12-26: only his own projects).
+# Kept as fingerprints, so that the check doesn't print what it keeps out.
+TAKEN_OFF = {"183fb6566b7a0fb4", "a3ce85f8c8a6616a",
+             "832d293b4d30b48c", "dc6aa7ef4175b71e"}
 
 
 def chrome():
@@ -87,7 +104,8 @@ def extent(t):
         per = ADVANCE["mono"]
     else:
         per = ADVANCE["caps"] if s == s.upper() else ADVANCE["sans"]
-    wide = len(s) * size * per + len(s) * float(t.get("letter-spacing", 0))
+    # A run with a textLength is drawn at exactly that width, in any typeface.
+    wide = float(t.get("textLength") or len(s) * size * per + len(s) * float(t.get("letter-spacing", 0)))
     x, anchor = float(t.get("x")), t.get("text-anchor")
     left = x if anchor is None else (x - wide / 2 if anchor == "middle" else x - wide)
     return s, left, left + wide
@@ -151,6 +169,96 @@ def escapes(path):
     return out
 
 
+def project_names(path):
+    """The names over the projects on the card, in order: the only bold 14 px type."""
+    return [t.text for t in ET.parse(path).getroot().iter(NS + "text")
+            if t.get("font-size") == "14" and t.get("font-weight") == "700" and t.text != "WALK IN"]
+
+
+def taken_off(root):
+    """Every place a name in TAKEN_OFF still stands: file names, text, drawings."""
+    found = []
+    for f in sorted(root.rglob("*")):
+        rel = f.relative_to(root)
+        if not f.is_file() or rel.parts[0] == ".git" or "__pycache__" in rel.parts:
+            continue
+        said = [str(rel)]
+        if f.suffix in (".md", ".py", ".svg", ".yml", ".json"):
+            said += re.sub(r"base64,[A-Za-z0-9+/=]+", "", f.read_text()).splitlines()
+        for n, line in enumerate(said):
+            for word in re.findall(r"[a-z0-9]+", line.lower()):
+                if hashlib.sha256(word.encode()).hexdigest()[:16] in TAKEN_OFF:
+                    found.append(f"{rel}{f':{n}' if n else ''}: a name that was taken off the profile")
+                    break
+    return found
+
+
+def work(root):
+    """The projects on the card, in the README's description and in assets/shots."""
+    out = []
+    shown = project_names(root / "assets" / "card-dark.svg")
+    if shown != PROJECTS:
+        out.append(f"the card shows {len(shown)} projects that aren't the {len(PROJECTS)} in PROJECTS, in that order")
+    card = re.search(r'<img src="assets/card-dark\.svg[^>]*alt="([^"]*)"', (root / "README.md").read_text())
+    said = card.group(1).lower() if card else ""
+    at = [said.find(name.lower() + ", ", max(said.find("selected work"), 0)) for name in PROJECTS]
+    if -1 in at or at != sorted(at):
+        out.append("README: the card's description doesn't name every project, in the card's order")
+    slugs = [name.lower().replace(" ", "-") for name in PROJECTS]
+    for f in sorted((root / "assets" / "shots").iterdir()):
+        if re.sub(r"-\d$", "", f.stem) not in slugs:
+            out.append("assets/shots holds a picture of a project the card doesn't show")
+    return out + taken_off(root)
+
+
+def way_in(root):
+    """The banner and the first link button."""
+    out, readme = [], (root / "README.md").read_text()
+    if not re.match(r'<p align="center">\s*<a href="' + re.escape(HOME) + r'"[^>]*>\s*<picture>\s*'
+                    r'<source media="\(max-width: \d+px\) and \(prefers-reduced-motion: reduce\)" srcset="assets/banner-tall-still\.svg\?v=\d+">\s*'
+                    r'<source media="\(max-width: \d+px\)" srcset="assets/banner-tall\.svg\?v=\d+">\s*'
+                    r'<source media="\(prefers-reduced-motion: reduce\)" srcset="assets/banner-wide-still\.svg\?v=\d+">\s*'
+                    r'<img src="assets/banner-wide\.svg\?v=\d+"[^>]*alt="[^"]+">\s*</picture>\s*</a>\s*</p>\n', readme):
+        out.append("README: the first thing isn't the banner, linked to the portfolio and with its phone and still drawings")
+    first = re.search(r'<a href="([^"]+)"[^>]*><img height="44"', readme)
+    if not first or first.group(1) != HOME:
+        out.append("README: the first link button doesn't lead to the portfolio")
+    for kind, wide in [(k + tail, w) for k, w in BANNERS.items() for tail in ("", "-still")]:
+        path = root / "assets" / f"banner-{kind}.svg"
+        if not path.exists():
+            out.append(f"{path.name}: missing")
+            continue
+        svg = path.read_text()
+        try:
+            ET.fromstring(svg)
+        except ET.ParseError as e:
+            out.append(f"{path.name}: not well-formed — {e}")
+            continue
+        if len(svg.encode()) > BANNER_MAX:
+            out.append(f"{path.name}: {len(svg.encode()):,} bytes, the most is {BANNER_MAX:,}")
+        refs = re.findall(r'href="([^"]{0,40})', svg)
+        if len(refs) != 1 or not refs[0].startswith("data:image/jpeg;base64,"):
+            out.append(f"{path.name}: has to hold one picture, embedded")
+        if kind.endswith("-still") and re.search(r"<style|<animate|<set", svg):
+            out.append(f"{path.name}: moves for a visitor who asked for less motion")
+        out += [f"{path.name}: text reaches {right}px (limit {wide - MARGIN}) — {s!r}"
+                for right, s in overflow(path) if right > wide - MARGIN]
+        out += [f"{path.name}: {e}" for e in escapes(path)]
+    return out
+
+
+def shoot(source, png, wide, high):
+    """One picture of a drawing, at twice its size. Returns what went wrong, or nothing."""
+    png.unlink(missing_ok=True)
+    run = subprocess.run(
+        [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
+         f"--window-size={wide},{high}", "--force-device-scale-factor=2",
+         f"--screenshot={png}", source.as_uri()],
+        capture_output=True, text=True)
+    if not png.exists() or not png.stat().st_size:
+        return f"{png.name}: screenshot failed — {run.stderr.strip()[:200]}"
+
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--at", type=float, default=6.0, help="the second of the loop to shoot")
 ap.add_argument("--out", default="/tmp", help="where the PNGs go")
@@ -196,17 +304,24 @@ for theme in THEMES:
     frame = out / f"card-{theme}-at{a.at}s.svg"
     frame.write_text(shift(svg, a.at))
     png = out / f"card-{theme}.png"
-    shot = subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
-         f"--window-size={W},{height}", "--force-device-scale-factor=2",
-         f"--screenshot={png}", frame.as_uri()],
-        capture_output=True, text=True)
-    ok = png.exists() and png.stat().st_size > 0
-    if not ok:
-        bad.append(f"{theme}: screenshot failed — {shot.stderr.strip()[:200]}")
+    wrong = shoot(frame, png, W, height)
+    if wrong:
+        bad.append(wrong)
 
     print(f"{theme:5}  {height}px tall  {loops} looping  "
-          f"widest text {overflow(svg_path)[0][0]}px  ->  {png if ok else 'no shot'}")
+          f"widest text {overflow(svg_path)[0][0]}px  ->  {'no shot' if wrong else png}")
+
+# 6 and 7. Whose work it shows, and the way into the portfolio.
+bad += work(root) + way_in(root)
+for kind in BANNERS:
+    path = root / "assets" / f"banner-{kind}-still.svg"
+    if path.exists():
+        # The still one: a picture is taken before the lights have come on.
+        svg, png = path.read_text(), out / f"banner-{kind}.png"
+        wide, high = re.search(r'width="(\d+)" height="(\d+)"', svg).groups()
+        wrong = shoot(path, png, wide, high)
+        bad += [wrong] if wrong else []
+        print(f"{kind:5}  {wide} x {high}  {len(svg.encode()):,} bytes  ->  {'no shot' if wrong else png}")
 
 # 5. The layout has not moved. tools/snapshot.py builds the card without its
 #    live figures and compares the hash to the pinned one; a refactor that
