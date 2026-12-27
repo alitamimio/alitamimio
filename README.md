@@ -1,10 +1,10 @@
 <p align="center">
   <a href="https://thepaddock.page" title="Walk into The Paddock, Ali Tamimi's portfolio">
     <picture>
-      <source media="(max-width: 543px) and (prefers-reduced-motion: reduce)" srcset="assets/banner-tall-still.svg?v=1">
-      <source media="(max-width: 543px)" srcset="assets/banner-tall.svg?v=1">
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-wide-still.svg?v=1">
-      <img src="assets/banner-wide.svg?v=1" width="100%" alt="The Paddock, my portfolio, built as a room: a white marble floor, black walls, a black 911 behind the glass of a garage under the room's name in lights, and my projects on tables. Walk in at thepaddock.page.">
+      <source media="(max-width: 543px) and (prefers-reduced-motion: reduce)" srcset="assets/banner-tall-still.svg?v=2">
+      <source media="(max-width: 543px)" srcset="assets/banner-tall.svg?v=2">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-wide-still.svg?v=2">
+      <img src="assets/banner-wide.svg?v=2" width="100%" alt="The Paddock, my portfolio, built as a room: a white marble floor, black walls, a black 911 behind the glass of a garage under the room's name in lights, and my projects on tables. Walk in at thepaddock.page.">
     </picture>
   </a>
 </p>
