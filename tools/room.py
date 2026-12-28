@@ -26,7 +26,7 @@ import build  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEAVIEST = 280_000       # bytes; a third more once embedded, so a banner stays under 400 KB
 SHAPE = 1200 / 630
-CUT = (331 / 2400, 320 / 1260, 2069 / 2400)
+CUT = (331 / 2400, 352 / 1260, 2069 / 2400)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("picture")

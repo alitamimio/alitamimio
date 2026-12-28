@@ -97,7 +97,7 @@ WORK = [
      "Three.js · React · TypeScript · Vite · Cloudflare Workers"),
     ("GUESS THE PROMPT", "Event game scored by meaning: players guess the prompt behind an AI image, graded offline by an embedding model in the browser.",
      "React 19 · Transformers.js · MiniLM on WASM · Tailwind v4"),
-    ("THE PADDOCK", "The portfolio, built as a 3D room: start the 911 behind the glass and scroll past the projects.",
+    ("THE PADDOCK", "The portfolio, built as a 3D room: start the 911 in its garage and scroll past the projects.",
      "Three.js · TypeScript · Vite · Blender"),
 ]
 FEATURED = 4
@@ -140,13 +140,13 @@ SHINE_AT, SHINE_DUR = 9.8, 1.4
 # on around it. The words stand on the white floor, in black. `type` is the size
 # and the drawn width of the call and of the address, as in LABELS.
 ROOM_W, ROOM_H = 1738, 895
-SIGN = (514, 92, 710, 82)
+SIGN = (514, 60, 710, 82)
 BANNER_LINE = "My portfolio, built as a room"
 BANNER_CALL = "WALK IN"
 BANNERS = {
-    "wide": dict(w=1000, h=470, cut=(0, 0, 1738), rx=18, line=(26, 368), pill=(300, 48, 390), type=((13.5, 70.3), (16.5, 130.5)),
+    "wide": dict(w=1000, h=470, cut=(0, 0, 1738), rx=18, line=(24, 393), pill=(300, 46, 408), type=((13.5, 70.3), (16.5, 130.5)),
                  sides=((0, 0.85), (0.025, 0.5), (0.09, 0), (0.91, 0), (0.975, 0.5), (1, 0.85))),
-    "tall": dict(w=500, h=438, cut=(364, 10, 1010), rx=18, line=(29, 318), pill=(444, 66, 344), type=((21, 99.4), (24, 182)),
+    "tall": dict(w=500, h=438, cut=(364, 10, 1010), rx=18, line=(27, 340), pill=(444, 62, 358), type=((21, 99.4), (24, 182)),
                  sides=((0, 0.42), (0.07, 0), (0.93, 0), (1, 0.42))),
 }
 

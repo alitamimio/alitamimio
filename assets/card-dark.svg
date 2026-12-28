@@ -128,8 +128,8 @@
   <text x="500" y="1689" font-size="14" fill="#ededed">embedding model in the browser.</text>
   <text x="500" y="1712" font-size="12" fill="#7c7c7c">React 19 · Transformers.js · MiniLM on WASM · Tailwind v4</text>
   <text x="64" y="1768" font-size="14" fill="#ffffff" font-weight="700" letter-spacing="1.4">THE PADDOCK</text>
-  <text x="64" y="1792" font-size="14" fill="#ededed">The portfolio, built as a 3D room: start the 911</text>
-  <text x="64" y="1811" font-size="14" fill="#ededed">behind the glass and scroll past the projects.</text>
+  <text x="64" y="1792" font-size="14" fill="#ededed">The portfolio, built as a 3D room: start the 911 in</text>
+  <text x="64" y="1811" font-size="14" fill="#ededed">its garage and scroll past the projects.</text>
   <text x="64" y="1834" font-size="12" fill="#7c7c7c">Three.js · TypeScript · Vite · Blender</text>
   <text x="500" y="1768" font-size="14" fill="#ffffff" font-weight="700" letter-spacing="1.4">WALK IN</text>
   <text x="500" y="1807" font-size="27" fill="#ededed" font-weight="700">thepaddock.page</text>
